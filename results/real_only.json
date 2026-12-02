@@ -1,5 +1,6 @@
 {
   "name": "real_only",
+  "protocol": 2,
   "seed": 0,
   "config": {
     "note": "Baseline của lớp: chỉ 30 ảnh thật đã rà, không augmentation. Không sửa file này.",
@@ -19,7 +20,7 @@
     "augmented": 0
   },
   "device": "0",
-  "train_seconds": 127,
+  "train_seconds": 121,
   "labels": "9c01ed07b20c",
   "metrics": {
     "test_real": {

@@ -1,5 +1,6 @@
 {
   "name": "thu5",
+  "protocol": 2,
   "seed": 0,
   "config": {
     "note": "Kết hợp 200 ảnh mô phỏng của thu1 với lật ngang của thu3 để xem hai thay đổi có ích cộng dồn được không.",
@@ -21,59 +22,59 @@
     "augmented": 0
   },
   "device": "0",
-  "train_seconds": 76,
+  "train_seconds": 70,
   "labels": "9c01ed07b20c",
   "metrics": {
     "test_real": {
       "person": {
         "support": 24,
-        "tp": 13,
+        "tp": 7,
         "fp": 9,
-        "ap50": 46.2,
-        "recall": 54.2,
-        "precision": 59.1
+        "ap50": 37.8,
+        "recall": 29.2,
+        "precision": 43.8
       },
       "car": {
         "support": 110,
-        "tp": 63,
-        "fp": 13,
-        "ap50": 68.8,
-        "recall": 57.3,
-        "precision": 82.9
+        "tp": 61,
+        "fp": 18,
+        "ap50": 64.2,
+        "recall": 55.5,
+        "precision": 77.2
       },
       "all": {
         "support": 134,
-        "tp": 76,
-        "fp": 22,
-        "ap50": 57.5,
-        "recall": 56.7,
-        "precision": 77.6
+        "tp": 68,
+        "fp": 27,
+        "ap50": 51.0,
+        "recall": 50.7,
+        "precision": 71.6
       }
     },
     "test_synth": {
       "person": {
         "support": 26,
         "tp": 25,
-        "fp": 0,
-        "ap50": 99.9,
+        "fp": 1,
+        "ap50": 99.6,
         "recall": 96.2,
-        "precision": 100.0
+        "precision": 96.2
       },
       "car": {
         "support": 22,
-        "tp": 22,
+        "tp": 21,
         "fp": 0,
-        "ap50": 100.0,
-        "recall": 100.0,
+        "ap50": 99.8,
+        "recall": 95.5,
         "precision": 100.0
       },
       "all": {
         "support": 48,
-        "tp": 47,
-        "fp": 0,
-        "ap50": 100.0,
-        "recall": 97.9,
-        "precision": 100.0
+        "tp": 46,
+        "fp": 1,
+        "ap50": 99.7,
+        "recall": 95.8,
+        "precision": 97.9
       }
     }
   }

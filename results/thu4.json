@@ -1,5 +1,6 @@
 {
   "name": "thu4",
+  "protocol": 2,
   "seed": 0,
   "config": {
     "note": "Giữ cấu hình thu3, thêm một bản sao ảnh synthetic đổi màu bằng FDA theo ảnh train thật để xem có thu hẹp domain gap không.",
@@ -25,31 +26,31 @@
     "augmented": 100
   },
   "device": "0",
-  "train_seconds": 76,
+  "train_seconds": 72,
   "labels": "9c01ed07b20c",
   "metrics": {
     "test_real": {
       "person": {
         "support": 24,
-        "tp": 9,
-        "fp": 12,
-        "ap50": 35.3,
-        "recall": 37.5,
-        "precision": 42.9
+        "tp": 6,
+        "fp": 9,
+        "ap50": 27.9,
+        "recall": 25.0,
+        "precision": 40.0
       },
       "car": {
         "support": 110,
-        "tp": 63,
-        "fp": 15,
-        "ap50": 66.7,
-        "recall": 57.3,
-        "precision": 80.8
+        "tp": 66,
+        "fp": 18,
+        "ap50": 65.2,
+        "recall": 60.0,
+        "precision": 78.6
       },
       "all": {
         "support": 134,
         "tp": 72,
         "fp": 27,
-        "ap50": 51.0,
+        "ap50": 46.5,
         "recall": 53.7,
         "precision": 72.7
       }
@@ -57,11 +58,11 @@
     "test_synth": {
       "person": {
         "support": 26,
-        "tp": 25,
-        "fp": 0,
-        "ap50": 99.6,
-        "recall": 96.2,
-        "precision": 100.0
+        "tp": 26,
+        "fp": 1,
+        "ap50": 99.7,
+        "recall": 100.0,
+        "precision": 96.3
       },
       "car": {
         "support": 22,
@@ -73,11 +74,11 @@
       },
       "all": {
         "support": 48,
-        "tp": 47,
-        "fp": 0,
+        "tp": 48,
+        "fp": 1,
         "ap50": 99.8,
-        "recall": 97.9,
-        "precision": 100.0
+        "recall": 100.0,
+        "precision": 98.0
       }
     }
   }
