@@ -1,0 +1,14 @@
+{
+  "note": "Kết hợp 200 ảnh mô phỏng của thu1 với lật ngang của thu3 để xem hai thay đổi có ích cộng dồn được không.",
+  "real": 1,
+  "synth": {
+    "count": 200
+  },
+  "augment": {
+    "fliplr": 0.5
+  },
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

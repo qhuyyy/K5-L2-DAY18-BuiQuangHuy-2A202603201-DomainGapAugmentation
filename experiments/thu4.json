@@ -1,0 +1,18 @@
+{
+  "note": "Giữ cấu hình thu3, thêm một bản sao ảnh synthetic đổi màu bằng FDA theo ảnh train thật để xem có thu hẹp domain gap không.",
+  "real": 1,
+  "synth": {
+    "count": 100
+  },
+  "augment": {
+    "fliplr": 0.5
+  },
+  "offline": {
+    "copies": 1,
+    "apply_to": "synth",
+    "style": "fda"
+  },
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

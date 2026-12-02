@@ -1,0 +1,78 @@
+{
+  "name": "thu2",
+  "seed": 0,
+  "config": {
+    "note": "Giảm ảnh mô phỏng từ 200 xuống 100 để xem số lượng synthetic ảnh hưởng thế nào đến AP50 trên ảnh thật.",
+    "real": 1,
+    "synth": {
+      "count": 100
+    },
+    "augment": {},
+    "offline": {},
+    "iterations": 400,
+    "imgsz": 480,
+    "freeze": 10
+  },
+  "train_images": {
+    "real": 30,
+    "synth": 100,
+    "augmented": 0
+  },
+  "device": "0",
+  "train_seconds": 80,
+  "labels": "9c01ed07b20c",
+  "metrics": {
+    "test_real": {
+      "person": {
+        "support": 24,
+        "tp": 9,
+        "fp": 12,
+        "ap50": 32.5,
+        "recall": 37.5,
+        "precision": 42.9
+      },
+      "car": {
+        "support": 110,
+        "tp": 66,
+        "fp": 16,
+        "ap50": 65.9,
+        "recall": 60.0,
+        "precision": 80.5
+      },
+      "all": {
+        "support": 134,
+        "tp": 75,
+        "fp": 28,
+        "ap50": 49.2,
+        "recall": 56.0,
+        "precision": 72.8
+      }
+    },
+    "test_synth": {
+      "person": {
+        "support": 26,
+        "tp": 25,
+        "fp": 0,
+        "ap50": 96.2,
+        "recall": 96.2,
+        "precision": 100.0
+      },
+      "car": {
+        "support": 22,
+        "tp": 22,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 100.0
+      },
+      "all": {
+        "support": 48,
+        "tp": 47,
+        "fp": 0,
+        "ap50": 98.1,
+        "recall": 97.9,
+        "precision": 100.0
+      }
+    }
+  }
+}

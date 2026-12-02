@@ -1,0 +1,12 @@
+{
+  "note": "Giảm ảnh mô phỏng từ 200 xuống 100 để xem số lượng synthetic ảnh hưởng thế nào đến AP50 trên ảnh thật.",
+  "real": 1,
+  "synth": {
+    "count": 100
+  },
+  "augment": {},
+  "offline": {},
+  "iterations": 400,
+  "imgsz": 480,
+  "freeze": 10
+}

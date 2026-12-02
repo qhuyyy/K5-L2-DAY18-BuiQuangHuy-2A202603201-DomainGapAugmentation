@@ -1,0 +1,84 @@
+{
+  "name": "thu4",
+  "seed": 0,
+  "config": {
+    "note": "Giữ cấu hình thu3, thêm một bản sao ảnh synthetic đổi màu bằng FDA theo ảnh train thật để xem có thu hẹp domain gap không.",
+    "real": 1,
+    "synth": {
+      "count": 100
+    },
+    "augment": {
+      "fliplr": 0.5
+    },
+    "offline": {
+      "copies": 1,
+      "apply_to": "synth",
+      "style": "fda"
+    },
+    "iterations": 400,
+    "imgsz": 480,
+    "freeze": 10
+  },
+  "train_images": {
+    "real": 30,
+    "synth": 100,
+    "augmented": 100
+  },
+  "device": "0",
+  "train_seconds": 76,
+  "labels": "9c01ed07b20c",
+  "metrics": {
+    "test_real": {
+      "person": {
+        "support": 24,
+        "tp": 9,
+        "fp": 12,
+        "ap50": 35.3,
+        "recall": 37.5,
+        "precision": 42.9
+      },
+      "car": {
+        "support": 110,
+        "tp": 63,
+        "fp": 15,
+        "ap50": 66.7,
+        "recall": 57.3,
+        "precision": 80.8
+      },
+      "all": {
+        "support": 134,
+        "tp": 72,
+        "fp": 27,
+        "ap50": 51.0,
+        "recall": 53.7,
+        "precision": 72.7
+      }
+    },
+    "test_synth": {
+      "person": {
+        "support": 26,
+        "tp": 25,
+        "fp": 0,
+        "ap50": 99.6,
+        "recall": 96.2,
+        "precision": 100.0
+      },
+      "car": {
+        "support": 22,
+        "tp": 22,
+        "fp": 0,
+        "ap50": 100.0,
+        "recall": 100.0,
+        "precision": 100.0
+      },
+      "all": {
+        "support": 48,
+        "tp": 47,
+        "fp": 0,
+        "ap50": 99.8,
+        "recall": 97.9,
+        "precision": 100.0
+      }
+    }
+  }
+}
