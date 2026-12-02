@@ -25,6 +25,14 @@ REAL = {"test_real": ("results/test_labels.xml", "data/prelabel/test.xml", "offl
         "real_train": ("results/train_labels.xml", "data/prelabel/train.xml", "offline/label_train.html")}
 BATCH, CONF, IOU, MIN_AREA = 8, 0.25, 0.5, 144
 MIN_ITERATIONS, MAX_ITERATIONS, MIN_EXPERIMENTS = 100, 1600, 4
+# Ultralytics warmup tính theo epoch (warmup_epochs × số batch mỗi epoch), nên cùng số bước mà tập lớn
+# sẽ warmup lâu hơn nhiều. Lab đặt mục tiêu warmup bằng 3% số `iterations` của cấu hình (giữ nguyên warmup
+# của real_only cũ). Ultralytics luôn chừa epoch cuối không warmup, nên cấu hình chỉ chạy một epoch sẽ
+# không có warmup.
+WARMUP_FRACTION = 0.03
+# Phiên bản quy trình train, lưu trong từng results/*.json. Tăng số này khi đổi cách train làm kết quả khác đi,
+# để checker không cho trộn kết quả cũ với lượt train mới. Bản 2: warmup theo bước, val một batch.
+TRAIN_PROTOCOL = 2
 BASELINES = ("real_only", "synth_only")
 SYNTH_PREDICTIONS_DIR = Path("results/test_synth")
 GAP_FIELD = "Domain gap (điểm AP50)"
@@ -365,6 +373,12 @@ def offline_sources(real, synth, options):
     return (real if target != "synth" else []) + (synth if target != "real" else [])
 
 
+def schedule(iterations, image_count):
+    """Số epoch và warmup_epochs truyền cho Ultralytics để warmup đạt 3% số iterations."""
+    batches = math.ceil(image_count / BATCH)
+    return math.ceil(iterations / batches), WARMUP_FRACTION * iterations / batches
+
+
 def train(name, seed):
     config = load_config(name)
     truths = real_labels("test_real")  # rà nhãn xong mới được train, để không bị dự đoán của model dẫn dắt
@@ -401,19 +415,25 @@ def train(name, seed):
     full = work / f"{name}.txt"
     full.write_text("".join(f"{p}\n" for p in files), encoding="utf-8")
     data = work / f"{name}.yaml"
-    # Ultralytics bắt buộc có mục val. Lab không chọn model theo val: luôn lấy trọng số cuối.
-    data.write_text(json.dumps({"path": str(ROOT), "train": str(full), "val": str(full), "names": list(CLASSES)}),
+    # Ultralytics bắt buộc có mục val và vẫn validate ở epoch cuối (cả khi val=False), rồi validate thêm best.pt.
+    # Lab không chọn model theo val (luôn lấy trọng số cuối), nên chỉ đưa một batch ảnh để khỏi tốn thời gian.
+    val = work / f"{name}_val.txt"
+    val.write_text("".join(f"{p}\n" for p in files[:BATCH]), encoding="utf-8")
+    data.write_text(json.dumps({"path": str(ROOT), "train": str(full), "val": str(val), "names": list(CLASSES)}),
                     encoding="utf-8")
     run_device = device(torch)
-    epochs = math.ceil(config["iterations"] / math.ceil(len(files) / BATCH))
+    epochs, warmup_epochs = schedule(config["iterations"], len(files))
     mix = {"real": len(real) * config["real"], "synth": len(synth), "augmented": len(copies)}
     print(f"Train {name}: {mix} = {len(files)} ảnh, {epochs} epoch, seed {seed}, thiết bị {run_device}.")
+    if epochs == 1:
+        print("Chỉ một epoch nên Ultralytics bỏ warmup. Tăng iterations nếu muốn có warmup.")
     os.chdir(work)  # trọng số tải về nằm trong work/, không bị commit
     model = YOLO(str(work / "yolo26n.pt"))
     started = time.time()
     model.train(data=str(data), epochs=epochs, imgsz=config["imgsz"], batch=BATCH, seed=seed, deterministic=True,
                 device=run_device, workers=2, project=str(work / "runs"), name=name, exist_ok=True,
                 val=False, plots=True, freeze=config["freeze"] or None, close_mosaic=min(5, epochs // 4),
+                warmup_epochs=warmup_epochs,
                 **{**OFF, **config["augment"]})
     seconds = round(time.time() - started)
     output = Path(model.trainer.save_dir)
@@ -422,7 +442,7 @@ def train(name, seed):
     trained = YOLO(str(output / "weights/last.pt"))
     found = predict(trained, "test_real", run_device, config["imgsz"])
     synth_found = predict(trained, "test_synth", run_device, config["imgsz"])
-    record = {"name": name, "seed": seed, "config": config, "train_images": mix, "device": run_device,
+    record = {"name": name, "protocol": TRAIN_PROTOCOL, "seed": seed, "config": config, "train_images": mix, "device": run_device,
               "train_seconds": seconds, "labels": labels_hash(),
               "metrics": {"test_real": score(found, truths),
                           "test_synth": score(synth_found, synth_truth())}}
@@ -446,9 +466,10 @@ def records():
         location = path.relative_to(ROOT).as_posix()
         require(isinstance(row, dict) and row.get("name") == path.stem
                 and type(row.get("seed")) is int and isinstance(row.get("labels"), str)
+                and type(row.get("protocol", 1)) is int
                 and isinstance(row.get("config"), dict)
                 and {"iterations", "imgsz", "freeze"} <= row["config"].keys(),
-                f"{location}: thiếu hoặc sai name, seed, labels hay config.")
+                f"{location}: thiếu hoặc sai name, protocol, seed, labels hay config.")
         counts = row.get("train_images")
         require(isinstance(counts, dict) and all(type(counts.get(key)) is int and counts[key] >= 0
                                                 for key in ("real", "synth", "augmented")),
@@ -485,6 +506,8 @@ def show(rows):
 def compare():
     rows = records()
     require(rows, "Chưa có kết quả. Chạy `python scripts/lab.py train real_only` trước.")
+    protocol_errors = check_protocols(rows)
+    require(not protocol_errors, "\n".join(protocol_errors))
     show(rows)
 
 
@@ -587,6 +610,13 @@ def check_run(row, config, test_truth):
             f"results/{name}.json: số đo ảnh synth không khớp dự đoán và nhãn.")
 
 
+def check_protocols(rows):
+    # Kết quả train trước khi lab ghi protocol không có trường này, coi là bản 1.
+    return [f"{row['name']}: train bằng quy trình phiên bản {row.get('protocol', 1)}, code hiện tại là bản "
+            f"{TRAIN_PROTOCOL}. Train lại để mọi thử nghiệm được so sánh trên cùng một quy trình."
+            for row in rows if row.get("protocol", 1) != TRAIN_PROTOCOL]
+
+
 def check_report_gap(body, expected):
     fields = GAP_LINE.findall(body)
     hint = f"REPORT.md mục 2: cần một dòng `{GAP_FIELD}: <số>`."
@@ -621,6 +651,7 @@ def problems():
         runs = {row["name"]: row for row in records()}
     except (ValueError, OSError) as error:
         return [*found, str(error)]
+    found.extend(check_protocols(runs.values()))
     for name in BASELINES:
         if name not in runs:
             found.append(f"Thiếu results/{name}.json. Chạy `python scripts/lab.py train {name}`.")

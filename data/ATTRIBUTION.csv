@@ -1,4 +1,4 @@
 source,author,rights,changes
-Udacity Self-Driving Car qua Kaggle alincijov/self-driving-cars,Udacity và nguồn đăng lại Kaggle,MIT của nguồn Udacity. Điều khoản bản đăng lại đang chờ xác nhận. Xem LICENSES/UDACITY.txt.,"Chọn khung 480×300, che chi tiết nhận dạng, mã hóa JPEG và chuẩn bị nhãn. Nhãn gán sẵn bằng YOLO26x (Ultralytics)."
+Udacity Self-Driving Car qua Kaggle alincijov/self-driving-cars,Udacity và nguồn đăng lại Kaggle,MIT của nguồn Udacity (dataset chỉ dành cho giáo dục). Bản đăng lại trên Kaggle ghi CC0 do người đăng tự đặt. Xem LICENSES/UDACITY.txt.,"Chọn khung 480×300, che chi tiết nhận dạng, mã hóa JPEG và chuẩn bị nhãn. Nhãn gán sẵn bằng YOLO26x (Ultralytics)."
 CARLA 0.9.16,Nhóm CARLA và các bên đóng góp,Xem LICENSES/CARLA.txt.,"Render, crop, đổi kích thước, ghép ảnh, mã hóa JPEG và tạo box từ instance mask. Cắt vật thể theo instance mask vào data/objects."
 Mã bài thực hành,VinUni AI20k,Tài liệu khóa học. Xem LICENSES/COURSE.txt.,Soạn cho bài này.

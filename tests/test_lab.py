@@ -1,7 +1,9 @@
+import math
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import augment
@@ -51,6 +53,23 @@ class LabTests(unittest.TestCase):
                                           {"copies": 1, "paste_car": 6, "paste_person": 2, "style": "fda"}, 0)
             more = sum(len(augment.read_boxes(augment.label_path(p), lab.SIZE)) for p in pasted)
             self.assertGreater(more, sum(len(augment.read_boxes(augment.label_path(p), lab.SIZE)) for p in files))
+
+    def test_warmup_targets_three_percent_of_iterations(self):
+        try:
+            from ultralytics.engine.trainer import BaseTrainer
+            warmup = BaseTrainer._get_warmup_iterations
+        except (ImportError, AttributeError):
+            self.skipTest("cần Ultralytics có BaseTrainer._get_warmup_iterations")
+
+        def steps(iterations, images):
+            epochs, warmup_epochs = lab.schedule(iterations, images)
+            trainer = SimpleNamespace(args=SimpleNamespace(warmup_epochs=warmup_epochs), epochs=epochs)
+            return epochs, warmup(trainer, math.ceil(images / lab.BATCH))
+
+        self.assertEqual(steps(400, 30), (100, 12))
+        self.assertEqual(steps(400, 448), (8, 12))
+        # Một epoch: Ultralytics chừa epoch cuối không warmup, nên không còn bước warmup nào.
+        self.assertEqual(steps(100, 1344), (1, 0))
 
 
 if __name__ == "__main__":

@@ -100,7 +100,7 @@ def paste_objects(image, boxes, bank, options, rng):
             size = (box[2] - box[0], box[3] - box[1])
             if size[0] < 6 or size[0] * size[1] < 144:
                 continue
-            # không che quá 30% vật thể đã có
+            # không che quá 30% vật thể đã có; vật bị che ít hơn vẫn giữ box cũ, cùng quy tắc với CopyPaste của Ultralytics
             if any(overlap(box, b) > 0.3 * (b[2] - b[0]) * (b[3] - b[1]) for _, b in boxes + new):
                 continue
             if rng.random() < 0.5:

@@ -1,3 +1,14 @@
+Udacity Self-Driving Car dataset
+Nguồn: https://github.com/udacity/self-driving-car
+Tác giả: Udacity; nhãn gốc do CrowdAI và Autti gán.
+
+LICENSE.md của repo Udacity ghi: dataset dùng giấy phép MIT, phần còn lại dùng GPLv3.
+README thư mục annotations ghi dataset chỉ dành cho mục đích giáo dục, nhãn chưa đầy đủ.
+Bài lấy ảnh qua bản đăng lại trên Kaggle (alincijov/self-driving-cars). Trang này ghi
+CC0, nhưng đó là nhãn do người đăng lại tự đặt; điều khoản gốc của Udacity vẫn áp dụng.
+
+Nguyên văn giấy phép MIT của Udacity:
+
 MIT License
 
 Copyright (c) 2016 Udacity

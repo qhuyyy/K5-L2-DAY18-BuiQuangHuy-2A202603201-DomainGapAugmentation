@@ -1,3 +1,4 @@
+import io
 import json
 import shutil
 import sys
@@ -52,6 +53,36 @@ class SubmissionTests(unittest.TestCase):
                        "train_images": {"real": 1, "synth": 0, "augmented": 0},
                        "metrics": {"test_real": lab.score({"public": []}, self.truth),
                                    "test_synth": self.synth_metrics}}
+
+    def test_mixed_training_protocols_are_rejected(self):
+        old = {"name": "real_only", "seed": 0}
+        new = {"name": "synth_only", "protocol": lab.TRAIN_PROTOCOL, "seed": 0}
+        errors = lab.check_protocols([old, new])
+        self.assertEqual(len(errors), 1)
+        self.assertIn("real_only", errors[0])
+        self.assertIn("phiên bản 1", errors[0])
+        self.assertEqual(lab.check_protocols([new, {**old, "protocol": lab.TRAIN_PROTOCOL}]), [])
+
+    def test_compare_requires_current_training_protocol(self):
+        results = self.root / "results"
+        old = {**self.record, "labels": "a1b2c3"}
+        current = {**old, "name": "synth_only", "protocol": lab.TRAIN_PROTOCOL}
+        real_path = results / "real_only.json"
+        real_path.write_text(json.dumps(old), encoding="utf-8")
+        (results / "synth_only.json").write_text(json.dumps(current), encoding="utf-8")
+
+        with patch("sys.stdout", new_callable=io.StringIO) as out, patch("sys.stderr", new_callable=io.StringIO) as err:
+            status = lab.main(["compare"])
+        self.assertEqual(status, 1)
+        self.assertIn("real_only: train bằng quy trình phiên bản 1", err.getvalue())
+        self.assertEqual(out.getvalue(), "")
+
+        real_path.write_text(json.dumps({**old, "protocol": lab.TRAIN_PROTOCOL}), encoding="utf-8")
+        with patch("sys.stdout", new_callable=io.StringIO) as out:
+            status = lab.main(["compare"])
+        self.assertEqual(status, 0)
+        self.assertIn("| real_only |", out.getvalue())
+        self.assertIn("| synth_only |", out.getvalue())
 
     def test_manifest_must_match_selected_images(self):
         lab.check_run(self.record, self.config, self.truth)

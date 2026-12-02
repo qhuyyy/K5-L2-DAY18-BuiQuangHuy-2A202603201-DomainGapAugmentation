@@ -49,7 +49,7 @@ python scripts/lab.py train synth_only
 python scripts/lab.py compare
 ```
 
-**AP50** đo chất lượng phát hiện trên thang 0–100. Một dự đoán đúng khi cùng lớp và độ chồng khung (IoU) đạt ít nhất 0,5. AP50 chung là trung bình của hai lớp. Recall và precision trong bảng dùng ngưỡng tin cậy 0,25.
+**AP50** đo chất lượng phát hiện trên thang 0–100. Một dự đoán đúng khi cùng lớp và độ chồng khung (IoU) đạt ít nhất 0,5. AP50 chung là trung bình của hai lớp. Recall và precision trong bảng dùng ngưỡng tin cậy 0,25. Lab tính AP bằng diện tích dưới toàn bộ đường precision–recall (kiểu Pascal VOC), còn `model.val()` của Ultralytics nội suy 101 điểm kiểu COCO, nên hai con số có thể lệch nhau đôi chút.
 
 Ở hàng `synth_only`, lấy **AP50 synth − AP50 thật**, làm tròn đến một chữ số thập phân rồi điền vào dòng `Domain gap (điểm AP50)` trong mục 2 của báo cáo. Mở `results/synth_only_misses.jpg` và giải thích một lần bỏ sót. Khung đỏ là vật bị bỏ sót, xanh là vật tìm được và vàng là dự đoán.
 
@@ -103,9 +103,11 @@ Nếu train trên Colab hoặc Kaggle, commit và push tệp này từ bản clo
 | Nâng cao, dán vật thể | `offline` | `paste_car`, `paste_person`: cắt vật từ simulator, dán cỡ nhỏ vào ảnh |
 | Nâng cao, đổi phong cách | `offline` | `style`: `"hist"` hoặc `"fda"`, mượn màu từ ảnh train thật |
 
+Ở vài epoch cuối (`close_mosaic`), Ultralytics tắt `mosaic` và cũng tắt luôn `mixup` và `cutmix`; các phép lật, HSV và hình học vẫn chạy. Lượt có ít epoch (ví dụ nhiều ảnh synthetic) vì vậy dùng ghép ảnh ít hơn bạn đặt.
+
 `offline` cần `copies` ≥ 1. `offline.apply_to` chọn ảnh được biến đổi: `"all"`, `"real"` hoặc `"synth"`.
 
-Cấu hình train: `iterations` (100–1600), `imgsz` (480 hoặc 640), `freeze` (0–22: số tầng đầu của model giữ nguyên).
+Cấu hình train: `iterations` (100–1600), `imgsz` (480 hoặc 640), `freeze` (0–22: số tầng đầu của model giữ nguyên). Backbone YOLO26 gồm tầng 0–10, nên `freeze: 10` giữ tầng 0–9 và vẫn train tầng 10 (C2PSA) cùng phần head. Lab đặt warmup bằng 3% số `iterations`. Đây là mục tiêu: Ultralytics luôn để epoch cuối chạy không warmup, nên nếu `iterations` không vượt quá số batch của một epoch (lượt chỉ chạy một epoch), lượt đó không có warmup và lab sẽ in cảnh báo.
 
 Sau mỗi lần train, mở:
 
@@ -144,7 +146,7 @@ python scripts/lab.py check
 | `Chưa cài ultralytics` | `pip install -r requirements.txt` |
 | Train rất chậm, thiết bị `cpu` | Colab: *Runtime → Change runtime type → T4 GPU*. Kaggle: *Settings → Accelerator → GPU T4 x2* |
 | Kaggle không `git clone` hoặc `pip install` được | *Settings* → bật *Internet* |
-| Kaggle báo lỗi CUDA `no kernel image` | Đổi *Accelerator* sang *GPU T4 x2* thay vì P100 |
+| Kaggle báo lỗi CUDA `no kernel image` | Đổi *Accelerator* sang *GPU T4 x2* thay vì P100. PyTorch build với CUDA ≥ 12.8 không còn hỗ trợ P100 (sm_60) |
 | Hết bộ nhớ GPU | Đóng notebook khác, hoặc dùng `imgsz` 480 |
 | Trang rà nhãn không hiện ảnh | Mở file trong thư mục repo đã tải đủ, không mở trên web GitHub |
 | Muốn làm lại nhãn đã tải | Mở trang, bấm **Mở XML đã lưu** |
